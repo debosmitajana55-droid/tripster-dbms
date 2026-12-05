@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tripster: Friends' Trip Planner</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>🧳 Tripster</h1>
+    <nav>
+      <button data-view="dashboard" class="active">Dashboard</button>
+      <button data-view="trips">Trips</button>
+      <button data-view="users">Users</button>
+      <button data-view="destinations">Destinations</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ================= DASHBOARD / REPORTS ================= -->
+    <section id="dashboard" class="view">
+      <div class="cards" id="totals"></div>
+      <div class="grid2">
+        <div class="box"><h3>Spending by category</h3><div id="rCategory"></div></div>
+        <div class="box"><h3>Top payers</h3><div id="rPayers"></div></div>
+        <div class="box"><h3>Pending balances</h3><div id="rPending"></div></div>
+        <div class="box"><h3>Trip ratings</h3><div id="rRatings"></div></div>
+        <div class="box"><h3>Popular destinations</h3><div id="rPopular"></div></div>
+      </div>
+    </section>
+
+    <!-- ======================= TRIPS ======================= -->
+    <section id="trips" class="view" hidden>
+      <div class="toolbar">
+        <input id="tripSearch" placeholder="Search trips…" />
+        <select id="tripStatus">
+          <option value="">All statuses</option>
+          <option>planning</option><option>ongoing</option>
+          <option>completed</option><option>cancelled</option>
+        </select>
+      </div>
+      <div id="tripList"></div>
+
+      <details class="box">
+        <summary>➕ Plan a new trip</summary>
+        <form id="tripForm" class="form">
+          <label>Title <input name="title" required /></label>
+          <label>Organizer <select name="created_by" class="userSelect" required></select></label>
+          <label>Start <input name="start_date" type="date" required /></label>
+          <label>End <input name="end_date" type="date" required /></label>
+          <label>Budget (₹) <input name="budget" type="number" min="0" value="0" /></label>
+          <label class="wide">Description <input name="description" /></label>
+          <div class="wide">
+            <b>Destinations (in visiting order)</b>
+            <div id="stopRows"></div>
+            <button type="button" id="addStop" class="ghost">+ add destination</button>
+          </div>
+          <button class="wide">Create trip</button>
+        </form>
+      </details>
+    </section>
+
+    <!-- ===================== TRIP DETAIL ===================== -->
+    <section id="tripDetail" class="view" hidden></section>
+
+    <!-- ======================= USERS ======================= -->
+    <section id="users" class="view" hidden>
+      <div class="toolbar"><input id="userSearch" placeholder="Search by name, email or city…" /></div>
+      <div id="userList"></div>
+      <div id="userHistory"></div>
+      <details class="box">
+        <summary>➕ Add a user</summary>
+        <form id="userForm" class="form">
+          <label>Full name <input name="full_name" required /></label>
+          <label>Email <input name="email" type="email" required /></label>
+          <label>Phone <input name="phone" /></label>
+          <label>Home city <input name="home_city" /></label>
+          <label>Date of birth <input name="date_of_birth" type="date" /></label>
+          <label>Bio <input name="bio" /></label>
+          <button class="wide">Save user</button>
+        </form>
+      </details>
+    </section>
+
+    <!-- ==================== DESTINATIONS ==================== -->
+    <section id="destinations" class="view" hidden>
+      <div id="destList"></div>
+      <details class="box">
+        <summary>➕ Add a destination</summary>
+        <form id="destForm" class="form">
+          <label>Name <input name="name" required /></label>
+          <label>State <input name="state" required /></label>
+          <label>Country <input name="country" value="India" /></label>
+          <label>Category
+            <select name="category">
+              <option>Mountains</option><option>Beach</option><option>Heritage</option>
+              <option>Adventure</option><option>City</option><option>Nature</option>
+            </select>
+          </label>
+          <button class="wide">Save destination</button>
+        </form>
+      </details>
+    </section>
+  </main>
+
+  <div id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>

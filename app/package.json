@@ -1,0 +1,13 @@
+{
+  "name": "tripster-app",
+  "version": "1.0.0",
+  "description": "Web app for the Tripster trip planner database (Node.js + Express + MySQL)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "mysql2": "^3.11.5"
+  }
+}

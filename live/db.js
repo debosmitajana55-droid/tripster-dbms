@@ -100,17 +100,30 @@ function run(sql, params = []) {
   q(sql, params);
   return { insertId: db.exec("select last_insert_rowid()")[0].values[0][0] };
 }
+function inTransaction() {
+  try { db.run("BEGIN"); db.run("COMMIT"); return false; } catch (e) { return true; }
+}
 function tx(fn) {
+  if (inTransaction()) db.run("ROLLBACK");   // never get stuck behind an unfinished SQL Lab transaction
   db.run("BEGIN");
   try { const r = fn(); db.run("COMMIT"); return r; }
-  catch (e) { db.run("ROLLBACK"); throw e; }
+  catch (e) { try { db.run("ROLLBACK"); } catch (_) {} throw e; }
 }
 
-// run any SQL text (used by the SQL Lab): returns [{columns, values}] per statement
+// run any SQL text (used by the SQL Lab): returns [{columns, values}] per statement.
+// Each "Run" is one session: if it stops on an error inside a transaction, that
+// transaction is rolled back; if it leaves one open without COMMIT, it is committed.
 function execSQL(text) {
-  const res = db.exec(toSQLite(text));
-  save();
-  return res;
+  try {
+    const res = db.exec(toSQLite(text));
+    if (inTransaction()) db.run("COMMIT");
+    save();
+    return res;
+  } catch (e) {
+    if (inTransaction()) db.run("ROLLBACK");
+    save();
+    throw e;
+  }
 }
 
 // ---------- the API (same SQL as app/server.js) ----------

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tripster: Live Demo | Friends' Trip Planner (DBMS Project)</title>
+  <meta name="description" content="Live demo of Tripster, a DBMS project: friends plan trips, split expenses and track balances. Runs the real SQL schema in your browser." />
+  <link rel="stylesheet" href="app/public/style.css" />
+  <link rel="stylesheet" href="live/live.css" />
+</head>
+<body>
+  <header>
+    <h1>🧳 Tripster</h1>
+    <nav>
+      <button data-view="overview" class="active">Overview</button>
+      <button data-view="dashboard">Dashboard</button>
+      <button data-view="trips">Trips</button>
+      <button data-view="users">Users</button>
+      <button data-view="destinations">Destinations</button>
+      <button data-view="sqllab">SQL Lab</button>
+      <button data-view="schema">Schema &amp; ER</button>
+    </nav>
+    <button class="ghost reset" id="resetDemo" title="Put the sample data back">↺ Reset demo data</button>
+  </header>
+
+  <div class="loading" id="loading">Loading the database in your browser…</div>
+
+  <main>
+    <!-- ================= OVERVIEW (live demo only) ================= -->
+    <section id="overview" class="view">
+      <div class="hero">
+        <div>
+          <p class="kicker">DBMS Project 12 · B.Tech CSE (2nd year)</p>
+          <h2>Tripster: Friends' Trip Planner and Management System</h2>
+          <p>Friends plan trips together: invite members, choose destinations, build an itinerary, book hotels and transport,
+             <b>split expenses</b> and see <b>who owes whom</b>. The focus is the relational database: 10 tables in 3NF, keys,
+             constraints, views, 25 SQL queries and transactions.</p>
+          <p class="muted">By <b>Debosmita Jana</b> · <a href="https://github.com/debosmitajana55-droid/tripster-dbms" target="_blank" rel="noopener">Source code on GitHub</a></p>
+        </div>
+      </div>
+      <div class="cards" id="ovStats"></div>
+      <div class="grid2">
+        <div class="box">
+          <h3>🎯 What the database handles</h3>
+          <ul class="list">
+            <li><b>One user, many trips</b>: Aarav is in 3 trips (<code>trip_members</code>)</li>
+            <li><b>One trip, many destinations</b>: Himachal = Shimla → Manali → Kasol (<code>trip_destinations</code>)</li>
+            <li><b>Shared expenses</b>: who paid (<code>expenses</code>) and who owes what (<code>expense_shares</code>)</li>
+            <li><b>Pending balances</b>: computed live by the view <code>v_member_balances</code></li>
+            <li>Invitations, itinerary, hotel &amp; transport bookings, payments, reviews and travel history</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>🧭 How to present this demo</h3>
+          <ol class="list">
+            <li><b>Dashboard</b>: reports built with GROUP BY, JOINs and views</li>
+            <li><b>Trips → Rajasthan Heritage Tour</b>: route, members, expenses and balances</li>
+            <li>Add an expense: it is split and saved in one <b>transaction</b></li>
+            <li>Try to break a rule (e.g. end date before start date) and the <b>CHECK constraint</b> stops it</li>
+            <li><b>SQL Lab</b>: run any of the 25 queries, or type your own</li>
+            <li><b>Schema &amp; ER</b>: tables, keys and the ER diagram</li>
+          </ol>
+        </div>
+      </div>
+      <p class="note">ℹ️ The real project runs on <b>MySQL + Node.js</b> (see the README). GitHub Pages can only host static files, so this
+        live demo loads the <b>same SQL files</b> into SQLite running inside your browser (WebAssembly). Your changes are saved in this
+        browser only; press <b>↺ Reset demo data</b> to start fresh.</p>
+    </section>
+
+    <!-- ================= DASHBOARD / REPORTS ================= -->
+    <section id="dashboard" class="view" hidden>
+      <div class="cards" id="totals"></div>
+      <div class="grid2">
+        <div class="box"><h3>Spending by category</h3><div id="rCategory"></div></div>
+        <div class="box"><h3>Top payers</h3><div id="rPayers"></div></div>
+        <div class="box"><h3>Pending balances</h3><div id="rPending"></div></div>
+        <div class="box"><h3>Trip ratings</h3><div id="rRatings"></div></div>
+        <div class="box"><h3>Popular destinations</h3><div id="rPopular"></div></div>
+      </div>
+    </section>
+
+    <!-- ======================= TRIPS ======================= -->
+    <section id="trips" class="view" hidden>
+      <div class="toolbar">
+        <input id="tripSearch" placeholder="Search trips…" />
+        <select id="tripStatus">
+          <option value="">All statuses</option>
+          <option>planning</option><option>ongoing</option>
+          <option>completed</option><option>cancelled</option>
+        </select>
+      </div>
+      <div id="tripList"></div>
+      <details class="box">
+        <summary>➕ Plan a new trip</summary>
+        <form id="tripForm" class="form">
+          <label>Title <input name="title" required /></label>
+          <label>Organizer <select name="created_by" class="userSelect" required></select></label>
+          <label>Start <input name="start_date" type="date" required /></label>
+          <label>End <input name="end_date" type="date" required /></label>
+          <label>Budget (₹) <input name="budget" type="number" min="0" value="0" /></label>
+          <label class="wide">Description <input name="description" /></label>
+          <div class="wide">
+            <b>Destinations (in visiting order)</b>
+            <div id="stopRows"></div>
+            <button type="button" id="addStop" class="ghost">+ add destination</button>
+          </div>
+          <button class="wide">Create trip</button>
+        </form>
+      </details>
+    </section>
+
+    <section id="tripDetail" class="view" hidden></section>
+
+    <!-- ======================= USERS ======================= -->
+    <section id="users" class="view" hidden>
+      <div class="toolbar"><input id="userSearch" placeholder="Search by name, email or city…" /></div>
+      <div id="userList"></div>
+      <div id="userHistory"></div>
+      <details class="box">
+        <summary>➕ Add a user</summary>
+        <form id="userForm" class="form">
+          <label>Full name <input name="full_name" required /></label>
+          <label>Email <input name="email" type="email" required /></label>
+          <label>Phone <input name="phone" /></label>
+          <label>Home city <input name="home_city" /></label>
+          <label>Date of birth <input name="date_of_birth" type="date" /></label>
+          <label>Bio <input name="bio" /></label>
+          <button class="wide">Save user</button>
+        </form>
+      </details>
+    </section>
+
+    <!-- ==================== DESTINATIONS ==================== -->
+    <section id="destinations" class="view" hidden>
+      <div id="destList"></div>
+      <details class="box">
+        <summary>➕ Add a destination</summary>
+        <form id="destForm" class="form">
+          <label>Name <input name="name" required /></label>
+          <label>State <input name="state" required /></label>
+          <label>Country <input name="country" value="India" /></label>
+          <label>Category
+            <select name="category">
+              <option>Mountains</option><option>Beach</option><option>Heritage</option>
+              <option>Adventure</option><option>City</option><option>Nature</option>
+            </select>
+          </label>
+          <button class="wide">Save destination</button>
+        </form>
+      </details>
+    </section>
+
+    <!-- ===================== SQL LAB (live demo only) ===================== -->
+    <section id="sqllab" class="view" hidden>
+      <div class="box">
+        <h3>🧪 SQL Lab: run the project's queries live</h3>
+        <div class="toolbar">
+          <select id="querySelect"></select>
+          <button id="runQuery">▶ Run</button>
+        </div>
+        <textarea id="sqlBox" spellcheck="false" rows="10"></textarea>
+        <p class="muted" id="queryInfo">Pick a query from <code>sql/03_queries.sql</code>, or type your own SQL (MySQL syntax), then press Run (Ctrl/⌘ + Enter).</p>
+      </div>
+      <div id="queryResult"></div>
+    </section>
+
+    <!-- ===================== SCHEMA (live demo only) ===================== -->
+    <section id="schema" class="view" hidden>
+      <div class="box">
+        <h3>🗺️ ER diagram</h3>
+        <div id="erDiagram" class="er">Loading diagram…</div>
+      </div>
+      <div class="grid2" id="tableCards"></div>
+    </section>
+  </main>
+
+  <div id="toast"></div>
+  <script src="live/sql-wasm.js"></script>
+  <script src="live/db.js"></script>
+  <script src="app/public/app.js"></script>
+  <script src="live/live.js"></script>
+</body>
+</html>

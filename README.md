@@ -6,6 +6,9 @@ It also includes a small web app (Node.js + Express + HTML/CSS/JS) that works on
 
 > **Project:** DBMS Project 12, B.Tech CSE (2nd year)
 
+### 🔗 Live demo: https://debosmitajana55-droid.github.io/tripster-dbms/
+Open it in any browser to use the full app, run all 25 queries in the **SQL Lab**, and see the tables and ER diagram. GitHub Pages can only host static files, so the live demo loads the **same SQL files** into SQLite running in the browser (WebAssembly). The submitted project runs on MySQL (section 7).
+
 ---
 
 ## 1. Project description and objectives
@@ -247,6 +250,8 @@ tripster-dbms/
 │   └── 03_queries.sql       # 25 queries + transaction
 ├── docs/
 │   └── query_outputs.md     # output of every query
+├── index.html               # live demo page (GitHub Pages)
+├── live/                    # live demo: in-browser database (sql.js), SQL Lab, schema view
 ├── app/
 │   ├── config.js            # MySQL login details
 │   ├── server.js            # Express API, all SQL lives here
